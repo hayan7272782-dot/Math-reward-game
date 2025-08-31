@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>لعبة العمليات الحسابية</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f2f2f2;
+      padding: 20px;
+      direction: rtl;
+    }
+    h1 {
+      color: #333;
+    }
+    .card {
+      background: #fff;
+      padding: 20px;
+      margin: 20px auto;
+      max-width: 400px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      background: #3498db;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    .stats {
+      margin-top: 15px;
+      font-size: 18px;
+      color: #444;
+    }
+    input {
+      padding: 10px;
+      width: 120px;
+      border-radius: 6px;
+      border: 1px solid #aaa;
+      font-size: 16px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎯 لعبة العمليات الحسابية</h1>
+
+  <div class="card" id="quiz-card">
+    <p id="question">اضغط "ابدأ" لبدء اللعبة</p>
+    <input type="number" id="answer" placeholder="الإجابة">
+    <br><br>
+    <button onclick="checkAnswer()">تأكيد</button>
+    <button onclick="newQuestion()">ابدأ</button>
+  </div>
+
+  <div class="card" id="reward-card" style="display:none;">
+    <p>إجابة صحيحة ✅</p>
+    <p>اختر طريقة الحصول على النقاط:</p>
+    <button onclick="grantReward(0.5)">+0.5 نقطة بدون إعلان</button>
+    <button onclick="showRewardedAd()">+2 نقطة مع إعلان</button>
+  </div>
+
+  <div class="card">
+    <h3>📊 رصيدك</h3>
+    <div class="stats">
+      النقاط: <span id="points">0</span><br>
+      الرصيد: <span id="balance">0</span> دولار<br>
+      المتبقي للسحب: <span id="remaining">0</span> نقطة
+    </div>
+  </div>
+
+  <script>
+    // إعدادات
+    const POINTS_PER_DOLLAR = 3600;
+    const MIN_PAYOUT_DOLLARS = 10;
+
+    let points = parseFloat(localStorage.getItem("points")) || 0;
+    let num1, num2, correctAnswer;
+
+    function newQuestion() {
+      num1 = Math.floor(Math.random() * 10) + 1;
+      num2 = Math.floor(Math.random() * 10) + 1;
+      let ops = ['+', '-', '*', '/'];
+      let op = ops[Math.floor(Math.random() * ops.length)];
+      if (op === '/' && num1 % num2 !== 0) num1 = num1 * num2; 
+      correctAnswer = eval(`${num1} ${op} ${num2}`);
+      document.getElementById("question").textContent = `${num1} ${op} ${num2} = ?`;
+      document.getElementById("answer").value = "";
+    }
+
+    function checkAnswer() {
+      let userAnswer = parseFloat(document.getElementById("answer").value);
+      if (userAnswer === correctAnswer) {
+        document.getElementById("quiz-card").style.display = "none";
+        document.getElementById("reward-card").style.display = "block";
+      } else {
+        alert("❌ إجابة خاطئة، حاول مرة أخرى");
+      }
+    }
+
+    function grantReward(value) {
+      points += value;
+      savePoints();
+      updateStats();
+      document.getElementById("reward-card").style.display = "none";
+      document.getElementById("quiz-card").style.display = "block";
+      newQuestion();
+    }
+
+    function updateStats() {
+      document.getElementById("points").textContent = points.toFixed(1);
+      let balance = points / POINTS_PER_DOLLAR;
+      document.getElementById("balance").textContent = balance.toFixed(2);
+      let needed = (MIN_PAYOUT_DOLLARS * POINTS_PER_DOLLAR) - points;
+      document.getElementById("remaining").textContent = needed > 0 ? needed.toFixed(1) : 0;
+    }
+
+    function savePoints() {
+      localStorage.setItem("points", points);
+    }
+
+    function showRewardedAd() {
+      // ضع كود الإعلان هنا (Adsterra / PropellerAds / أي شبكة)
+      alert("🔔 إعلان تجريبي (اربط الكود من الشبكة هنا)");
+      grantReward(2);
+    }
+
+    updateStats();
+  </script>
+</body>
+    </html>
